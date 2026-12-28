@@ -491,5 +491,107 @@
         "imageUrl": "https://cdn.myanimelist.net/images/anime/5/86830.jpg"
       }
     ]
+  },
+  {
+    "question": "Which anime character is the most terrifying villain?",
+    "options": [
+      {
+        "text": "Johan Liebert",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/18793.jpg"
+      },
+      {
+        "text": "Meruem",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "Makima",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuNZoJ_3kPxCAzse0uH97iOIwyUCm4J1YocKGHifNYew&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most satisfying ending?",
+    "options": [
+      {
+        "text": "Fullmetal Alchemist: Brotherhood",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1223/96541.jpg"
+      },
+      {
+        "text": "Code Geass",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/50331.jpg"
+      },
+      {
+        "text": "Cowboy Bebop",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAoyH6B2pZvazLtOLIohVFh4kjoYWvZ-89JU0DDdAFqQ&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most iconic soundtrack?",
+    "options": [
+      {
+        "text": "Cowboy Bebop",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAoyH6B2pZvazLtOLIohVFh4kjoYWvZ-89JU0DDdAFqQ&s=10"
+      },
+      {
+        "text": "Attack on Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "text": "Samurai Champloo",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2EPmWkqYPPJtxl-FTcPnO-XF3xECC6grkPQnUvL9PFQ&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime would you show first to someone who has never watched anime?",
+    "options": [
+      {
+        "text": "Death Note",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "Fullmetal Alchemist: Brotherhood",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1223/96541.jpg"
+      },
+      {
+        "text": "Demon Slayer",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQabrd-czHvwPNzJag68yrm-_5E6KViJrWK23SEHCd9Tg&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most impressive fight animation?",
+    "options": [
+      {
+        "text": "Demon Slayer",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQabrd-czHvwPNzJag68yrm-_5E6KViJrWK23SEHCd9Tg&s=10"
+      },
+      {
+        "text": "Jujutsu Kaisen",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1171/109222.jpg"
+      },
+      {
+        "text": "Mob Psycho 100",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/8/80356.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime has the most memorable friendship?",
+    "options": [
+      {
+        "text": "Hunter x Hunter",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "One Piece",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/73245.jpg"
+      },
+      {
+        "text": "Frieren: Beyond Journey's End",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDs7qyUIaCRaCevTvMj4ieISpD1KNazMg5RByQglBPQg&s=10"
+      }
+    ]
   }
 ]

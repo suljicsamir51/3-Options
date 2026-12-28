@@ -1,5 +1,8 @@
 const express=require('express'),http=require('http'),path=require('path'),crypto=require('crypto');
 const app=express(),srv=http.createServer(app),io=require('socket.io')(srv,{maxHttpBufferSize:1e4});
+const QR=require('qrcode');app.set('trust proxy',1);
+app.get('/qr/:code',async(req,res)=>{const c=String(req.params.code);if(!/^[0-9A-F]{6}$/.test(c))return res.sendStatus(400);
+  res.type('svg').send(await QR.toString(`${req.protocol}://${req.get('host')}/?room=${c}`,{type:'svg',margin:2}));});
 app.use(express.static(path.join(__dirname,'public')));
 const Q=require('./questions.json').map((q,id)=>({id,q:q.question,category:q.category||'',options:q.options.map(o=>({name:o.text,image:o.imageUrl}))}));
 app.get('/categories',(_,res)=>res.json([...new Set(Q.map(q=>q.category).filter(Boolean))]));
@@ -13,6 +16,7 @@ function settings(s={},old){
     late:b('late'),list:b('list'),auto:b('auto'),count:b('count'),reconnect:b('reconnect'),
     categories:Array.isArray(s.categories)?s.categories.filter(c=>Q.some(q=>q.category===c)):d.categories};
 }
+const awards=require('./awards');
 const stats=()=>({score:0,correct:0,wrong:0});
 function view(r,p){
   const admin=!p,show=r.phase==='results';
@@ -20,6 +24,7 @@ function view(r,p){
     left:r.paused?r.left:Math.max(0,r.ends-Date.now()),stats:r.stats,note:r.note,
     total:r.players.size,online:[...r.players.values()].filter(x=>x.sid).length,
     voted:admin?r.votes.size:undefined,myVote:p?r.votes.get(p.token):undefined,
+    awards:r.phase==='finished'?r.awards:null,
     result:show?{...r.result,votes:r.s.count?r.votes.size:null}:null,
     players:admin||r.s.list?[...r.players.values()].map(x=>({id:x.id,name:x.name,on:!!x.sid})):null,
     blocked:admin?[...r.blocked].map(([id,v])=>({id,...v})):undefined};
@@ -35,9 +40,9 @@ function pick(r){
   if(!pool.length){all.forEach(q=>r.used.delete(q.id));pool=all.filter(q=>!r.q||q.id!==r.q.id);if(!pool.length)pool=all;r.note='All questions in these categories have been played, so they are starting over.';}
   const q=pool[crypto.randomInt(pool.length)];r.used.add(q.id);return q;
 }
-function vote(r){r.votes.clear();r.result=null;r.phase='voting';r.paused=false;timer(r,r.s.time*1000,()=>close(r));}
+function vote(r){r.votes.clear();r.times=new Map();r.result=null;r.phase='voting';r.paused=false;timer(r,r.s.time*1000,()=>close(r));}
 function next(r){
-  if(r.round>=r.s.rounds){stop(r);r.phase='finished';return sync(r);}
+  if(r.round>=r.s.rounds){finish(r);return sync(r);}
   r.note='';r.q=pick(r);r.round++;vote(r);sync(r);
 }
 function close(r){stop(r);r.phase='guessing';sync(r);}
@@ -46,11 +51,13 @@ function reveal(r,g){
   const top=Math.max(...counts),winners=top?[0,1,2].filter(i=>counts[i]===top):[];
   const ok=winners.includes(g);
   if(winners.length){r.stats[ok?'correct':'wrong']++;if(ok)r.stats.score+=r.s.points;}
+  r.hist.push({counts,winners,guess:g,votes:[...r.votes].map(([t,v])=>({t,v,at:r.times.get(t)}))});
   r.result={counts,winners,guess:g,ok};r.phase='results';
-  if(r.s.auto)timer(r,8000,()=>next(r));
+  if(r.s.auto)timer(r,12000,()=>next(r));
   sync(r);
 }
-function reset(r){stop(r);r.phase='lobby';r.paused=false;r.round=0;r.stats=stats();r.votes.clear();r.result=null;r.note='';}
+function finish(r){stop(r);r.paused=false;r.phase='finished';r.awards=awards(r.players,r.hist);}
+function reset(r){r.hist=[];stop(r);r.phase='lobby';r.paused=false;r.round=0;r.stats=stats();r.votes.clear();r.result=null;r.note='';}
 function destroy(r){stop(r);rooms.delete(r.code);io.to(r.code).emit('gone','The room was closed.');io.in(r.code).socketsLeave(r.code);}
 
 io.on('connection',sock=>{
@@ -67,7 +74,7 @@ io.on('connection',sock=>{
   on('create',(d,cb)=>{
     if(rooms.size>=200)return cb({error:'Server is full.'});
     let code;do code=crypto.randomBytes(3).toString('hex').toUpperCase();while(rooms.has(code));
-    const r={code,token:token(),host:txt(d.host)||'Streamer',s:settings(d.settings),players:new Map(),blocked:new Map(),used:new Set(),votes:new Map(),phase:'lobby',round:0,stats:stats(),q:null,ends:0,left:0};
+    const r={code,token:token(),host:txt(d.host)||'Streamer',s:settings(d.settings),players:new Map(),blocked:new Map(),used:new Set(),votes:new Map(),phase:'lobby',round:0,stats:stats(),hist:[],times:new Map(),q:null,ends:0,left:0};
     rooms.set(code,r);attach(r,null,cb);
   });
   on('join',(d,cb)=>{
@@ -87,7 +94,7 @@ io.on('connection',sock=>{
   on('vote',(d,cb)=>{
     if(!me?.p)return;const{r,p}=me;
     if(p.sid!==sock.id||!r.players.has(p.token)||r.phase!=='voting'||r.paused||Date.now()>r.ends||r.votes.has(p.token)||![0,1,2].includes(d.i))return cb({error:'Vote not accepted.'});
-    r.votes.set(p.token,d.i);sendP(r,p);sendAdmin(r);
+    r.votes.set(p.token,d.i);r.times.set(p.token,Math.min(1,Math.max(0,1-(r.ends-Date.now())/(r.s.time*1000))));sendP(r,p);sendAdmin(r);
   });
   on('admin',(d,cb)=>{
     if(!me||me.p||me.r.adminSid!==sock.id||!rooms.has(me.r.code))return cb({error:'Not allowed.'});
@@ -100,8 +107,8 @@ io.on('connection',sock=>{
     if(a==='restart'&&active){vote(r);return sync(r);}
     if(a==='pause'&&!r.paused&&!['lobby','finished'].includes(r.phase)){r.left=r.fn?Math.max(0,r.ends-Date.now()):0;clearTimeout(r.timer);r.paused=true;}
     else if(a==='resume'&&r.paused){r.paused=false;if(r.fn)timer(r,r.left,r.fn);}
-    else if(a==='end'&&r.phase!=='lobby'){stop(r);r.paused=false;r.phase='finished';}
-    else if(a==='new'||a==='reset'){if(a==='new')reset(r);else r.stats=stats();}
+    else if(a==='end'&&r.phase!=='lobby')finish(r);
+    else if(a==='new'||a==='reset'){if(a==='new')reset(r);else{r.stats=stats();r.hist=[];}}
     else if(a==='settings'){r.s=settings(d.settings,r.s);}
     else if(['remove','kick','ban'].includes(a)){
       const p=[...r.players.values()].find(x=>x.id===d.id);if(!p)return;

@@ -43,7 +43,22 @@ label{display:inline-block;margin:8px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:2px dashed #17102e44;padding:5px}.row span{flex:1;font-weight:800}.row button{padding:5px 10px;font-size:13px}
 @media(max-width:600px){.opts{grid-template-columns:1fr;gap:16px}.opt{display:grid;grid-template-columns:38% 1fr;align-content:stretch}.pic{grid-row:span 3;aspect-ratio:3/4;height:100%;border:0;border-right:4px solid var(--ink);font-size:15px}.opt b{align-self:center}.meter{align-self:end}.tag{font-size:11px;left:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><main>
+
+main{max-width:1180px}
+.hud{position:sticky;top:8px;z-index:5;border:3px solid #ffffff55;border-radius:40px;justify-content:center}
+.hud span{background:#ffffff14;border-radius:20px;padding:4px 14px}
+.q{background:var(--ink);border-radius:18px;padding:14px 20px;margin:18px auto;max-width:900px;box-shadow:0 8px 0 #0004}.q h1{margin:6px}.q p{margin:0;color:var(--cyan)}
+.box,.opt{border-radius:16px}
+.meter{font-weight:800;min-height:40px;display:grid;place-items:center}.meter.new i{animation:fill 1s ease-out}@keyframes fill{from{width:0}}
+.opt.win{animation:pop .6s}@keyframes pop{50%{transform:scale(1.06)}}.opt.lose{filter:saturate(.35) brightness(.85)}
+#clock.hot{animation:beat 1s infinite;color:var(--pink)}@keyframes beat{15%{transform:scale(1.2)}}
+.qr{display:block;width:min(260px,70vw);margin:18px auto;border:6px solid var(--ink);border-radius:14px;background:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.award{text-align:center;border:3px solid var(--ink);border-radius:14px;padding:14px;background:#ffe98a}.award i{font-size:46px;font-style:normal}.award h3{margin:4px}.award b{display:block;font-size:22px;color:var(--blue)}
+#players{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 18px}#players h2{grid-column:1/-1;margin:0}
+.bar{display:flex;flex-wrap:wrap;justify-content:center}
+#snd{position:fixed;right:12px;bottom:12px;z-index:9;margin:0}
+</style></head><body><main><button id="snd" aria-label="Sound">🔊</button>
 <h1 class="logo">Anime Crowd Guess</h1><p id="msg" role="status"></p>
 <section id="home">
 <div class="box"><input id="code" placeholder="Room code" maxlength="6"><input id="name" placeholder="Username" maxlength="24"><button id="join">Join room</button></div>
@@ -56,7 +71,12 @@ label{display:inline-block;margin:8px}
 <section id="game"></section>
 </main><script src="/socket.io/socket.io.js"></script><script>
 const $=id=>document.getElementById(id),io_=io(),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let S,end=0,html='';
+let S,end=0,html='',step=4,key='',timers=[],beeped=0,ac,mute=false;
+const unlock=()=>{try{ac=ac||new AudioContext();ac.resume()}catch{}};addEventListener('pointerdown',unlock);
+function tone(f,d=.12,type='square',at=0,to){if(mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+const jingle=ok=>(ok?[523,659,784,1047]:[392,330,262,196]).forEach((f,i)=>tone(f,.3,ok?'triangle':'sawtooth',i*.14));
+$('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊'};
+const room=new URLSearchParams(location.search).get('room');if(room){$('code').value=room;$('name').focus()}
 const store=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch{return null}};
 let cid;try{cid=localStorage.cid||(localStorage.cid=Math.random().toString(36).slice(2))}catch{cid=Math.random().toString(36).slice(2)}
 fetch('/categories').then(r=>r.json()).then(a=>$('cats').innerHTML=a.map(c=>`<label><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join(''));
@@ -67,34 +87,44 @@ $('join').onclick=()=>io_.emit('join',{code:$('code').value,name:$('name').value
 $('host').onclick=()=>{$('home').hidden=true;$('form').hidden=false};
 $('save').onclick=()=>{if(S?.admin){act('settings',{settings:form()});$('form').hidden=true}else io_.emit('create',{host:$('hostName').value,settings:form()},done)};
 const act=(a,x={})=>io_.emit('admin',{a,...x},r=>$('msg').textContent=r.error||'');
-io_.on('connect',()=>{const s=JSON.parse(store('s')||'null');if(s)io_.emit('join',{...s,cid},done)});
+io_.on('connect',()=>{const s=JSON.parse(store('s')||'null');if(s&&(!room||s.code===room.toUpperCase()))io_.emit('join',{...s,cid},done)});
 io_.on('disconnect',()=>$('msg').textContent='Connection lost, reconnecting…');
 io_.on('gone',m=>{store('s','null');S=null;html='';$('game').innerHTML='';$('form').hidden=true;$('home').hidden=false;$('msg').textContent=m});
 const btn=(a,t,x='')=>`<button data-a="${a}" ${x}>${t}</button>`;
 io_.on('state',s=>{S=s;end=Date.now()+s.left;
-const a=s.admin,r=s.result,st=s.stats,n=st.correct+st.wrong;
+const k=s.phase==='results'?s.code+s.round:'';
+if(k!==key){key=k;timers.forEach(clearTimeout);timers=[];step=k?0:4;
+if(k){tone(120,3.6,'sawtooth',0,600);[1,2,3,4].forEach(n=>timers.push(setTimeout(()=>{step=n;if(n<4)tone(300+n*150,.25,'triangle');else jingle(S.result.ok);render()},n<4?n*1100-600:4200)))}}
+render()});
+function render(){const s=S;if(!s)return;const shown=step>=4;
+const a=s.admin,r=s.result,st={...s.stats};
+if(r&&!shown&&r.winners.length){st[r.ok?'correct':'wrong']--;if(r.ok)st.score-=s.s.points}
+const n=st.correct+st.wrong;
 let h=`<div class="hud"><span>${esc(s.s.name)}, hosted by ${esc(s.host)}</span><span>Room <b>${s.code}</b></span><span><b>${s.online}/${s.total}</b> players online</span><span>Score <b>${st.score}</b></span></div>`;
 if(!s.adminOnline)h+='<p class="box">The streamer is disconnected. Waiting for them to return.</p>';
 if(s.paused)h+='<h1>Paused</h1>';if(s.note)h+=`<p>${esc(s.note)}</p>`;
-if(s.phase==='lobby')h+=`<div class="center"><h1>${a?'Share the room code, then start':'Waiting for the game to start'}</h1><div class="code">${s.code}</div></div>`;
-if(s.q){h+=`<div class="center"><p>Round ${s.round} of ${s.s.rounds} ${esc(s.q.category||'')}</p><h1>${esc(s.q.q)}</h1></div>`;
+if(s.phase==='lobby')h+=`<div class="center"><h1>${a?'Share the room code, then start':'Waiting for the game to start'}</h1><div class="code">${s.code}</div><img class="qr" src="/qr/${s.code}" alt="QR code to join"><p>Scan to join the room</p></div>`;
+if(s.q){h+=`<div class="center q"><p>Round ${s.round} of ${s.s.rounds} ${esc(s.q.category||'')}</p><h1>${esc(s.q.q)}</h1></div>`;
 if(s.phase==='voting')h+=`<div id="clock" role="timer"></div>${a?`<p class="center">${s.voted} votes in</p>`:''}`;
 if(s.phase==='guessing')h+=`<p class="center">${a?'Which answer got the most votes? Click it.':'Voting is over. The streamer is guessing.'}</p>`;
-if(r)h+=`<h1 class="verdict ${r.ok?'':'no'}">${!r.winners.length?'No votes, no winner':r.ok?'The streamer guessed right':'The streamer guessed wrong'}</h1>${r.votes===null?'':`<p class="center">${r.votes} votes</p>`}`;
+if(r&&!shown)h+='<h1 class="center">Counting the votes…</h1>';
+if(r&&shown)h+=`<h1 class="verdict ${r.ok?'':'no'}">${!r.winners.length?'No votes, no winner':r.ok?'The streamer guessed right':'The streamer guessed wrong'}</h1>${r.votes===null?'':`<p class="center">${r.votes} votes</p>`}`;
 h+='<div class="opts">'+s.q.options.map((o,i)=>{const can=!s.paused&&(a?s.phase==='guessing':s.phase==='voting'&&s.myVote===undefined),sum=r?r.counts.reduce((x,y)=>x+y,0)||1:1,pct=r?Math.round(r.counts[i]/sum*100):0;
-return `<button class="opt ${r?.winners.includes(i)?'win':''} ${s.myVote===i?'mine':''}" data-i="${i}" ${can?'':'disabled'}><div class="pic">${esc(o.name)}<img referrerpolicy="no-referrer" src="${esc(o.image)}" alt="" onerror="this.remove()"></div><b>${esc(o.name)}</b>${r?`<div class="meter"><i style="width:${pct}%"></i>${pct}% of votes</div>${r.guess===i?'<span class="tag">Streamer’s guess</span>':s.myVote===i?'<span class="tag">Your vote</span>':''}`:''}</button>`}).join('')+'</div>'}
-if(r||s.phase==='finished')h+=`<div class="box"><h2>${s.phase==='finished'?'Final leaderboard':'Leaderboard'}</h2><p>${esc(s.host)}</p><div class="score"><div><strong>${st.score}</strong>points</div><div><strong>${st.correct}</strong>correct</div><div><strong>${st.wrong}</strong>wrong</div><div><strong>${n?Math.round(st.correct/n*100):0}%</strong>accuracy</div><div><strong>${n}</strong>rounds counted</div></div></div>`;
-if(a){h+='<div class="box">';if(s.phase==='lobby')h+=btn('start','Start game');if(s.phase==='voting')h+=btn('closeVoting','Close voting');
+return `<button class="opt ${r&&shown?(r.winners.includes(i)?'win':'lose'):''} ${s.myVote===i?'mine':''}" data-i="${i}" ${can?'':'disabled'}><div class="pic">${esc(o.name)}${o.image?`<img referrerpolicy="no-referrer" src="${esc(o.image)}" alt="" onerror="this.remove()">`:''}</div><b>${esc(o.name)}</b>${r?`<div class="meter ${step===i+1?'new':''}">${step>i?`<i style="width:${pct}%"></i><span>${pct}% of votes</span>`:'?'}</div>${r.guess===i?'<span class="tag">Streamer’s guess</span>':s.myVote===i?'<span class="tag">Your vote</span>':''}`:''}</button>`}).join('')+'</div>'}
+if(s.phase==='finished'){const w=st.correct*2;h+=`<h1 class="verdict ${w>n?'':'no'}">${!n?'No rounds counted':w>n?'🏆 The streamer wins!':w===n?'🤝 It’s a draw!':'💀 The streamer loses!'}</h1><p class="center">Majority guessed in ${st.correct} of ${n} rounds</p>`;
+h+='<div class="box"><h2>Voter awards</h2>'+(s.awards?.length?'<div class="cards">'+s.awards.map(w=>`<div class="award"><i>${w.icon}</i><h3>${w.title}</h3><b>${esc(w.name)}</b><p>${w.text}</p></div>`).join('')+'</div>':'<p>No awards: a player needs votes in at least 3 rounds.</p>')+'</div>'}
+if((r&&shown)||s.phase==='finished')h+=`<div class="box"><h2>${s.phase==='finished'?'Final leaderboard':'Leaderboard'}</h2><p>${esc(s.host)}</p><div class="score"><div><strong>${st.score}</strong>points</div><div><strong>${st.correct}</strong>correct</div><div><strong>${st.wrong}</strong>wrong</div><div><strong>${n?Math.round(st.correct/n*100):0}%</strong>accuracy</div><div><strong>${n}</strong>rounds counted</div></div></div>`;
+if(a){h+='<div class="box bar">';if(s.phase==='lobby')h+=btn('start','Start game');if(s.phase==='voting')h+=btn('closeVoting','Close voting');
 if(['voting','guessing'].includes(s.phase))h+=btn('skip','Skip round')+btn('restart','Restart round');if(s.phase==='results')h+=btn('next',s.round>=s.s.rounds?'Show final results':'Next round');
 if(!['lobby','finished'].includes(s.phase))h+=btn(s.paused?'resume':'pause',s.paused?'Resume':'Pause')+btn('end','End game');
 h+=btn('new','New game')+btn('reset','Reset score')+btn('edit','Settings')+btn('leave','Leave')+btn('destroy','Close room')+'</div>';}
-if(s.players)h+='<div class="box">'+'<h2>Players</h2>'+s.players.map(p=>`<div class="row"><span>${esc(p.name)} ${p.on?'':'(offline)'}</span> ${a?['remove','kick','ban'].map(k=>btn(k,k[0].toUpperCase()+k.slice(1),`data-id="${p.id}"`)).join(''):''}</div>`).join('')+(s.blocked||[]).map(b=>`<div class="row"><span>${esc(b.name)} (${b.type})</span> ${btn('unban','Allow back',`data-id="${esc(b.id)}"`)}</div>`).join('')+'</div>';
-if(h!==html)$('game').innerHTML=html=h;tick()});
+if(s.players)h+='<div class="box" id="players">'+'<h2>Players</h2>'+s.players.map(p=>`<div class="row"><span>${esc(p.name)} ${p.on?'':'(offline)'}</span> ${a?['remove','kick','ban'].map(k=>btn(k,k[0].toUpperCase()+k.slice(1),`data-id="${p.id}"`)).join(''):''}</div>`).join('')+(s.blocked||[]).map(b=>`<div class="row"><span>${esc(b.name)} (${b.type})</span> ${btn('unban','Allow back',`data-id="${esc(b.id)}"`)}</div>`).join('')+'</div>';
+if(h!==html)$('game').innerHTML=html=h;tick()}
 $('game').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{a,i,id}=b.dataset;
 if(i!==undefined){if(S.admin)act('guess',{i:+i});else io_.emit('vote',{i:+i},r=>$('msg').textContent=r.error||'');return}
 if(a==='edit'){$('form').hidden=!$('form').hidden;$('hostName').hidden=true;$('save').textContent='Save settings';scrollTo(0,0);return}
 if(a==='leave'){store('s','null');location.reload();return}
 if(['end','destroy','new'].includes(a)&&!confirm('Are you sure?'))return;act(a,{id})};
-function tick(){const c=$('clock');if(!c)return;const l=S.paused?S.left:Math.max(0,end-Date.now());c.textContent=Math.ceil(l/1000);c.style.setProperty('--p',l/(S.s.time*1000))}setInterval(tick,250);
+function tick(){const c=$('clock');if(!c)return;const l=S.paused?S.left:Math.max(0,end-Date.now());const sec=Math.ceil(l/1000);c.textContent=sec;const hot=sec<=5&&sec>0&&!S.paused;c.classList.toggle('hot',hot);if(hot&&beeped!==sec){beeped=sec;tone(sec===1?1200:800)}if(sec>5)beeped=0;c.style.setProperty('--p',l/(S.s.time*1000))}setInterval(tick,250);
 $('home').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')$('join').click()};
 </script></body></html>
