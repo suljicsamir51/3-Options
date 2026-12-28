@@ -9,6 +9,7 @@ app.get('/categories',(_,res)=>res.json([...new Set(Q.map(q=>q.category).filter(
 const rooms=new Map(),token=()=>crypto.randomBytes(16).toString('hex');
 const int=(v,a,b,d)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.round(+v))):d;
 const txt=v=>String(v??'').trim().slice(0,24);
+const nick=v=>Array.from(String(v??'').trim()).slice(0,10).join('').trim(); // usernames: max 10 characters
 function settings(s={},old){
   const d=old||{name:'Anime night',max:50,rounds:10,time:30,points:1,late:true,list:true,auto:false,count:true,reconnect:true,categories:[]};
   const b=k=>typeof s[k]==='boolean'?s[k]:d[k];
@@ -74,18 +75,21 @@ io.on('connection',sock=>{
   on('create',(d,cb)=>{
     if(rooms.size>=200)return cb({error:'Server is full.'});
     let code;do code=crypto.randomBytes(3).toString('hex').toUpperCase();while(rooms.has(code));
-    const r={code,token:token(),host:txt(d.host)||'Streamer',s:settings(d.settings),players:new Map(),blocked:new Map(),used:new Set(),votes:new Map(),phase:'lobby',round:0,stats:stats(),hist:[],times:new Map(),q:null,ends:0,left:0};
+    const r={code,token:token(),host:nick(d.host)||'Streamer',s:settings(d.settings),players:new Map(),blocked:new Map(),used:new Set(),votes:new Map(),phase:'lobby',round:0,stats:stats(),hist:[],times:new Map(),q:null,ends:0,left:0};
     rooms.set(code,r);attach(r,null,cb);
   });
   on('join',(d,cb)=>{
     const r=rooms.get(txt(d.code).toUpperCase());
     if(!r)return cb({error:'No room with that code.'});
     if(d.token===r.token)return attach(r,null,cb);
-    const cid=txt(d.cid),name=txt(d.name);
+    const cid=txt(d.cid),name=nick(d.name);
     let p=r.players.get(d.token);
     if(r.blocked.has(cid)||[...r.blocked.values()].some(b=>b.name.toLowerCase()===(p?p.name:name).toLowerCase()))return cb({error:'You are blocked from this room.'});
     if(p){if(!r.s.reconnect&&!p.sid)return cb({error:'Reconnecting is turned off.'});return attach(r,p,cb);}
     if(!cid||!name)return cb({error:'Enter a username.'});
+    // same browser coming back under the same name (closed tab) gets its old seat
+    const old=[...r.players.values()].find(x=>!x.sid&&x.cid===cid&&x.name.toLowerCase()===name.toLowerCase());
+    if(old){if(!r.s.reconnect)return cb({error:'Reconnecting is turned off.'});return attach(r,old,cb);}
     if([r.host,...[...r.players.values()].map(x=>x.name)].some(n=>n.toLowerCase()===name.toLowerCase()))return cb({error:'That username is taken.'});
     if(r.players.size>=r.s.max)return cb({error:'The room is full.'});
     if(!r.s.late&&r.phase!=='lobby')return cb({error:'The game has already started.'});

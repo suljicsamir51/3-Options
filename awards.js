@@ -2,12 +2,12 @@
 const crypto=require('crypto');
 const MIN=3; // rounds a player must vote in
 const T=[
- ['lone','🐺','Lone Wolf',p=>`Voted against the crowd ${p}% of the time`],
- ['hive','🐝','Hive Mind',p=>`Voted with the majority ${p}% of the time`],
- ['mate','💞','Streamer’s Soulmate',p=>`Matched the streamer’s guess ${p}% of the time`],
- ['fast','⚡','Speedrunner',p=>`Used only ${100-p}% of the voting time on average`],
- ['slow','🤔','The Overthinker',p=>`Waited through ${p}% of the voting time on average`],
- ['boss','👹','Contrarian Final Boss',p=>`Was the only voter for their pick ${p}% of the time`]];
+ ['lone','Lone Wolf',p=>`Voted against the crowd ${p}% of the time`],
+ ['hive','Hive Mind',p=>`Voted with the majority ${p}% of the time`],
+ ['mate','Streamer’s Soulmate',p=>`Matched the streamer’s guess ${p}% of the time`],
+ ['fast','Speedrunner',p=>`Used only ${100-p}% of the voting time on average`],
+ ['slow','The Overthinker',p=>`Waited through ${p}% of the voting time on average`],
+ ['boss','Contrarian Final Boss',p=>`Was the only voter for their pick ${p}% of the time`]];
 module.exports=(players,hist)=>{
   const list=[];
   for(const [token,{name}] of players){
@@ -44,7 +44,7 @@ module.exports=(players,hist)=>{
     const [t,p]=best[crypto.randomInt(best.length)]; // exact tie: chance decides
     titles.delete(t);free.delete(p);
     const k=t[0],pct=Math.round((k==='fast'?p.slow:p[k])*100);
-    out.push({icon:t[1],title:t[2],name:p.name,text:t[3](k==='fast'?100-pct:pct)});
+    out.push({title:t[1],name:p.name,text:t[2](k==='fast'?100-pct:pct)});
   }
   return out;
 };
