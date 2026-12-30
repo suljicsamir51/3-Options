@@ -593,5 +593,260 @@
         "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDs7qyUIaCRaCevTvMj4ieISpD1KNazMg5RByQglBPQg&s=10"
       }
     ]
+  },
+  {
+    "question": "You can erase one anime from your memory just to watch it again for the first time. Which one?",
+    "options": [
+      {
+        "text": "Steins;Gate",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/73199.jpg"
+      },
+      {
+        "text": "Attack on Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "text": "Frieren: Beyond Journey's End",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDs7qyUIaCRaCevTvMj4ieISpD1KNazMg5RByQglBPQg&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which cursed gift would corrupt you the fastest?",
+    "options": [
+      {
+        "text": "The Death Note",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "Lelouch's Geass",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/50331.jpg"
+      },
+      {
+        "text": "A microwave that texts the past (Steins;Gate)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/73199.jpg"
+      }
+    ]
+  },
+  {
+    "question": "You wake up in one of these worlds tomorrow. Where do you die first?",
+    "options": [
+      {
+        "text": "Made in Abyss",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/86733.jpg"
+      },
+      {
+        "text": "Attack on Titan",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "text": "Chainsaw Man",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuNZoJ_3kPxCAzse0uH97iOIwyUCm4J1YocKGHifNYew&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which organization has the worst HR department?",
+    "options": [
+      {
+        "text": "Survey Corps (Attack on Titan)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "text": "Akatsuki (Naruto)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/13/17405.jpg"
+      },
+      {
+        "text": "Public Safety (Chainsaw Man)",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuNZoJ_3kPxCAzse0uH97iOIwyUCm4J1YocKGHifNYew&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Who should never, ever be a mod in this chat?",
+    "options": [
+      {
+        "text": "Light Yagami",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "Makima",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuNZoJ_3kPxCAzse0uH97iOIwyUCm4J1YocKGHifNYew&s=10"
+      },
+      {
+        "text": "Reigen Arataka",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/8/80356.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Who would be the most unbearable person to play a board game with?",
+    "options": [
+      {
+        "text": "Light Yagami",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "text": "Lelouch (Code Geass)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/50331.jpg"
+      },
+      {
+        "text": "Ayanokoji (Classroom of the Elite)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/86830.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which teacher's training would you actually survive?",
+    "options": [
+      {
+        "text": "Izumi Curtis (FMA: Brotherhood)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1223/96541.jpg"
+      },
+      {
+        "text": "Biscuit (Hunter x Hunter)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "Coach Kamogawa (Hajime no Ippo)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/4/86334.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which power comes with the most painful price?",
+    "options": [
+      {
+        "text": "Human transmutation (FMA: Brotherhood)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1223/96541.jpg"
+      },
+      {
+        "text": "Becoming a ghoul (Tokyo Ghoul)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/64449.jpg"
+      },
+      {
+        "text": "Return by Death (Re:Zero)",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjw1NyEaOLEm7X4kZHK4OYkjA7cAOuXDkzg3ufMvyjqw&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Which sports anime can make you care about a sport you have never watched?",
+    "options": [
+      {
+        "text": "Haikyuu!!",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/7/76014.jpg"
+      },
+      {
+        "text": "Blue Lock",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1258/126929.jpg"
+      },
+      {
+        "text": "Hajime no Ippo",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/4/86334.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which companion are you taking home with you?",
+    "options": [
+      {
+        "text": "Pochita (Chainsaw Man)",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuNZoJ_3kPxCAzse0uH97iOIwyUCm4J1YocKGHifNYew&s=10"
+      },
+      {
+        "text": "Happy (Fairy Tail)",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTl3EmWAgYlRAT8k7LtI-fUBpcU9TX5Zk68ic-Fjx1xEQ&s=10"
+      },
+      {
+        "text": "Nyanko-sensei (Natsume's Book of Friends)",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREmdd1xTh57dw839rkOkyn8hpr8EtSoOD2IKj9dsWzxg&s=10"
+      }
+    ]
+  },
+  {
+    "question": "It's 3 AM and you're hungry. Which anime food would hurt the most to watch?",
+    "options": [
+      {
+        "text": "Food Wars!",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSIARDcvOE8vASfpkdqTg-zTA5uUeAh_it0Q06X6og4A&s=10"
+      },
+      {
+        "text": "Delicious in Dungeon",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRj91xla8hqRC4_qHvZFeDCWH29k7TtlKBnIBph6hLwVg&s=10"
+      },
+      {
+        "text": "Sanji's cooking (One Piece)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/6/73245.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which anime world is the best place to disappear to after a terrible week?",
+    "options": [
+      {
+        "text": "Frieren's long road",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDs7qyUIaCRaCevTvMj4ieISpD1KNazMg5RByQglBPQg&s=10"
+      },
+      {
+        "text": "Mushishi",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmPVSoDjA3bbiUFWDf5G3bUnJhquToA3PPvVzUoz3ZOA&s=10"
+      },
+      {
+        "text": "Laid-Back Camp",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRP-ZZFFnM2LhKY78LGyS7BUOdbPX359z-DxNuR-Ihj4Q&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Society collapses tonight. Who do you want in your group?",
+    "options": [
+      {
+        "text": "Senku (Dr. Stone)",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzOzYi9zjBxssM4WikzVpyfwxOiwERzK5LZ9GVtL_gng&s=10"
+      },
+      {
+        "text": "Killua (Hunter x Hunter)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "text": "Edward Elric (FMA: Brotherhood)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/1223/96541.jpg"
+      }
+    ]
+  },
+  {
+    "question": "Which time-twisting story would fry your brain the most?",
+    "options": [
+      {
+        "text": "Steins;Gate",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/73199.jpg"
+      },
+      {
+        "text": "Re:Zero",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjw1NyEaOLEm7X4kZHK4OYkjA7cAOuXDkzg3ufMvyjqw&s=10"
+      },
+      {
+        "text": "The Tatami Galaxy",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgxVOnQsJe5Lh9Rz_jM-xL6Updj6J6MMZVe4uaOBIeSw&s=10"
+      }
+    ]
+  },
+  {
+    "question": "Who could talk you into a terrible decision with a single speech?",
+    "options": [
+      {
+        "text": "Griffith",
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSC9oxXntIo-6Q30TbGhHx_iVS_JCj3bFLPp3EbDSxmJA&s=10"
+      },
+      {
+        "text": "Johan Liebert",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/10/18793.jpg"
+      },
+      {
+        "text": "Lelouch (Code Geass)",
+        "imageUrl": "https://cdn.myanimelist.net/images/anime/5/50331.jpg"
+      }
+    ]
   }
 ]
